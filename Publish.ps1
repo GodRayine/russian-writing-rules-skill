@@ -45,9 +45,13 @@ if ($activeLogin.Trim() -ne $repositoryOwner) {
     throw "The active account must be $repositoryOwner. No repository was created."
 }
 
-$originRemote = & git -C $repositoryRoot remote get-url origin 2>$null
-$originExit = $LASTEXITCODE
-if ($originExit -ne 0) {
+# A missing remote is normal for a new repository. Avoid sending the expected
+# git error through PowerShell 5.1's terminating NativeCommandError handling.
+$remoteNames = @(& git -C $repositoryRoot remote)
+if ($LASTEXITCODE -ne 0) {
+    throw 'Could not list Git remotes. No repository was created.'
+}
+if ($remoteNames -notcontains 'origin') {
     Invoke-Checked -Executable 'gh' -Arguments @(
         'repo', 'create', $repositoryFullName, "--$Visibility",
         '--description', 'Russian spelling, punctuation and syntax skill with official academic references',
@@ -55,6 +59,10 @@ if ($originExit -ne 0) {
     )
 }
 else {
+    $originRemote = & git -C $repositoryRoot remote get-url origin
+    if ($LASTEXITCODE -ne 0 -or -not $originRemote) {
+        throw 'Could not read the origin remote. Nothing was pushed.'
+    }
     if ($originRemote.Trim() -notin @($expectedHttpsRemote, $expectedSshRemote)) {
         throw 'The origin remote differs from the intended repository. It was not changed.'
     }
