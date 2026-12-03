@@ -1,0 +1,31 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "russian-writing-rules",
+  "version": "1.0.0",
+  "description": "Проверка русской орфографии, пунктуации и построения предложений с сохранением смысла и авторского стиля.",
+  "author": {
+    "name": "Gordry",
+    "url": "https://github.com/GodRayine"
+  },
+  "homepage": "https://github.com/GodRayine/russian-writing-rules-skill",
+  "repository": "https://github.com/GodRayine/russian-writing-rules-skill",
+  "keywords": ["russian", "spelling", "punctuation", "syntax", "proofreading"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Грамотный русский язык",
+        "shortDescription": "Правописание и синтаксис",
+        "longDescription": "Помогает проверять русскую орфографию, пунктуацию и построение предложений, сохраняя смысл, терминологию и авторский стиль. Содержит навык и тематические рабочие справочники: 215 орфографических, 155 пунктуационных и 102 синтаксических положения. Для спорных случаев предписывает обращаться к текущим официальным источникам РАН и ФИПИ. Не требует собственного сервера или подключения внешней учётной записи.",
+        "developerName": "Gordry",
+        "category": "Productivity",
+        "capabilities": ["Write"],
+        "websiteURL": "https://github.com/GodRayine/russian-writing-rules-skill",
+        "supportURL": "https://github.com/GodRayine/russian-writing-rules-skill/issues",
+        "defaultPrompt": [
+          "Проверь орфографию, пунктуацию и построение предложений, сохрани смысл и стиль текста.",
+          "Разбери спорный языковой случай и объясни правило по официальному источнику."
+        ]
+      }
+    }
+  }
+}

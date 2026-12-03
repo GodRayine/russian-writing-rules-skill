@@ -77,7 +77,19 @@ else {
     if ($remoteHead) {
         $remoteCommit = ($remoteHead -split '\s+')[0]
         if ($remoteCommit -ne $localCommit.Trim()) {
-            throw 'The remote branch has a different commit. Review it before publishing; force-push is disabled.'
+            Invoke-Checked -Executable 'git' -Arguments @(
+                '-C', $repositoryRoot, 'fetch', '--no-tags', 'origin',
+                'refs/heads/main:refs/remotes/origin/main'
+            )
+            $fetchedRemote = & git -C $repositoryRoot rev-parse --verify refs/remotes/origin/main
+            if ($LASTEXITCODE -ne 0) {
+                throw 'Could not verify the fetched branch. Nothing was pushed.'
+            }
+            & git -C $repositoryRoot merge-base --is-ancestor $fetchedRemote.Trim() $localCommit.Trim()
+            if ($LASTEXITCODE -ne 0) {
+                throw 'Remote changes are not included locally. Review and reconcile them before publishing; force-push is disabled.'
+            }
+            Invoke-Checked -Executable 'git' -Arguments @('-C', $repositoryRoot, 'push', '-u', 'origin', 'main')
         }
     }
     else {
